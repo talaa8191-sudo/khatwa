@@ -1,4 +1,4 @@
-package com.abdulrhman.khatwa;
+package app.khatwa;
 
 import java.time.LocalDate;
 import java.util.Set;

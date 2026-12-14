@@ -1,4 +1,4 @@
-package com.abdulrhman.khatwa;
+package app.khatwa;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -12,6 +12,9 @@ public class Habit {
     public String name;
     public String emoji;
     public int color;
+    // وقت التذكير اليومي؛ -1 يعني لا تذكير لهذه العادة.
+    public int reminderHour = -1;
+    public int reminderMinute = -1;
     public final Set<String> doneDays = new LinkedHashSet<>();
 
     public Habit(long id, String name, String emoji, int color) {

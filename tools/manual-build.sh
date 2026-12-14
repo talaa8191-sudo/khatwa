@@ -24,7 +24,7 @@ KEYSTORE="$PROJECT_DIR/.debug.keystore"
 if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
     -alias khatwadebug -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Khatwa Debug,O=Abdulrhman" >/dev/null 2>&1
+    -dname "CN=Khatwa Debug,O=Khatwa" >/dev/null 2>&1
 fi
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
   --key-pass pass:android --out "$PROJECT_DIR/Khatwa-$VERSION_NAME-debug.apk" "$BUILD_DIR/app.aligned.apk"

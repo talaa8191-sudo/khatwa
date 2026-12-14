@@ -1,0 +1,9 @@
+PUBLISHED — Khatwa Devlog Day 3 (2026-12-14 13:22 Asia/Riyadh) https://x.com/talahqbq/status/2132421002256592953
+Producer: Khatwa producer persona (pre-production only). Reviewer: PASS independent 2026-12-14 (review-2026-12-14-batchA.md).
+Image: devlog/day3-code.png
+---
+خطوة 👣 — اليوم ٣
+بنيت تذكيراً يومياً لكل عادة: اختر وقتها من ⋮، ويوصلك إشعار لطيف إن ما أنجزتها قبلها.
+أصعب جزء؟ المنبه الدقيق يحتاج إذناً خاصاً من أندرويد ١٢. الحل: أسأل عن الإذن أولاً، وبدونه أجدول تقريبياً قريباً من الوقت.
+بكرة: تقويم شهري وخريطة حرارة 📅
+Made with AI 🤖

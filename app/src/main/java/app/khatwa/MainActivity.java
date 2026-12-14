@@ -1,6 +1,8 @@
-package com.abdulrhman.khatwa;
+package app.khatwa;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -14,6 +16,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.TimePicker;
 import android.widget.Toast;
 
 import java.time.LocalDate;
@@ -24,7 +27,7 @@ import java.util.Locale;
 /**
  * الشاشة الرئيسية: قائمة العادات، وزر واحد واضح لإضافة عادة.
  * اضغط على عادة لتعليمها منجزة اليوم، واضغط مرة ثانية للتراجع.
- * زر ⋮ للتعديل والحذف، والضغط المطوّل مع السحب لترتيب العادات.
+ * زر ⋮ للتعديل والحذف والتذكير اليومي، والضغط المطوّل مع السحب للترتيب.
  *
  * التصميم من عائلة KDE Breeze الداكنة: خلفية #232629،
  * بطاقات #313236، وألوان هوية فيروزية وزرقاء ومرجانية.
@@ -52,6 +55,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         store = new HabitStore(this);
         habits = store.load();
+        // إعادة الجدولة عند كل فتح: تلتقط إذن منبه دقيق مُنح لاحقاً أيضاً.
+        Reminders.scheduleAll(this, habits);
         setContentView(buildScreen());
         renderHabits();
     }
@@ -71,7 +76,7 @@ public class MainActivity extends Activity {
         subtitle.setPadding(0, dp(4), 0, dp(6));
         root.addView(subtitle);
 
-        TextView hint = text("اضغط مطوّلاً واسحب للترتيب · ⋮ للتعديل أو الحذف",
+        TextView hint = text("اضغط مطوّلاً واسحب للترتيب · ⋮ للتعديل والحذف والتذكير",
                 13, MUTED, false);
         hint.setPadding(0, 0, 0, dp(14));
         root.addView(hint);
@@ -134,6 +139,10 @@ public class MainActivity extends Activity {
         String streakText = streak == 0
                 ? "ابدأ سلسلتك اليوم"
                 : "🔥 سلسلة " + streak + (streak == 1 ? " يوم" : " أيام");
+        if (ReminderTimes.isEnabled(habit.reminderHour, habit.reminderMinute)) {
+            streakText += "  ·  ⏰ " + ReminderTimes.format(
+                    habit.reminderHour, habit.reminderMinute);
+        }
         texts.addView(text(streakText, 14, MUTED, false));
         card.addView(texts, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -243,16 +252,73 @@ public class MainActivity extends Activity {
     }
 
     private void showOptionsDialog(Habit habit) {
+        String reminderItem = ReminderTimes.isEnabled(
+                habit.reminderHour, habit.reminderMinute)
+                ? "⏰ التذكير " + ReminderTimes.format(
+                        habit.reminderHour, habit.reminderMinute)
+                : "⏰ تذكير يومي";
         new AlertDialog.Builder(this)
                 .setTitle(habit.emoji + " " + habit.name)
-                .setItems(new String[]{"✏️ تعديل", "🗑️ حذف"}, (dialog, which) -> {
-                    if (which == 0) {
-                        showHabitDialog(habit);
-                    } else {
-                        confirmDelete(habit);
-                    }
-                })
+                .setItems(new String[]{"✏️ تعديل", reminderItem, "🗑️ حذف"},
+                        (dialog, which) -> {
+                            if (which == 0) {
+                                showHabitDialog(habit);
+                            } else if (which == 1) {
+                                showReminderDialog(habit);
+                            } else {
+                                confirmDelete(habit);
+                            }
+                        })
                 .show();
+    }
+
+    /** اختيار وقت التذكير اليومي لعادة، أو إيقافه. */
+    private void showReminderDialog(Habit habit) {
+        TimePicker picker = new TimePicker(this);
+        picker.setIs24HourView(true);
+        boolean enabled = ReminderTimes.isEnabled(
+                habit.reminderHour, habit.reminderMinute);
+        picker.setHour(enabled ? habit.reminderHour : 7);
+        picker.setMinute(enabled ? habit.reminderMinute : 0);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("⏰ تذكير «" + habit.name + "»")
+                .setMessage("إشعار لطيف كل يوم في ذا الوقت، "
+                        + "وما يوصلك إذا أنجزتها قبلها.")
+                .setView(picker)
+                .setPositiveButton("فعّل التذكير", (dialog, which) -> {
+                    habit.reminderHour = picker.getHour();
+                    habit.reminderMinute = picker.getMinute();
+                    store.save(habits);
+                    requestNotificationPermission();
+                    Reminders.schedule(this, habit);
+                    renderHabits();
+                    Toast.makeText(this, "التذكير اليومي "
+                            + ReminderTimes.format(habit.reminderHour,
+                                    habit.reminderMinute) + " ⏰",
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("إلغاء", null);
+        if (enabled) {
+            builder.setNeutralButton("إيقاف التذكير", (dialog, which) -> {
+                habit.reminderHour = -1;
+                habit.reminderMinute = -1;
+                store.save(habits);
+                Reminders.cancel(this, habit.id);
+                renderHabits();
+            });
+        }
+        builder.show();
+    }
+
+    /** من أندرويد 13 الإشعارات تحتاج إذناً صريحاً، نطلبه عند التفعيل فقط. */
+    private void requestNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
     }
 
     private void confirmDelete(Habit habit) {
@@ -264,6 +330,7 @@ public class MainActivity extends Activity {
                 .setTitle("حذف «" + habit.name + "»؟")
                 .setMessage(message)
                 .setPositiveButton("احذف", (dialog, which) -> {
+                    Reminders.cancel(this, habit.id);
                     habits.remove(habit);
                     store.save(habits);
                     renderHabits();

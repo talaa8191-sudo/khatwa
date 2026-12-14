@@ -1,8 +1,4 @@
-*.keystore
-*.idsig
-.env
 build/
-__pycache__/
-target/
-*.mp4
-*.mp3
+*.apk
+*.idsig
+.debug.keystore

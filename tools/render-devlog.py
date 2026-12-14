@@ -35,7 +35,8 @@ KEYWORDS = {
 
 SIDEBAR_FILES = [
     "MainActivity.java", "Habit.java", "HabitStore.java",
-    "HabitOrder.java", "Streaks.java", "DEVLOG.md", "README.md",
+    "HabitOrder.java", "Streaks.java", "Reminders.java",
+    "ReminderTimes.java", "ReminderReceiver.java", "DEVLOG.md",
 ]
 
 
@@ -76,8 +77,9 @@ def main():
     draw = ImageDraw.Draw(img)
     ui = font(SANS, 26)
     ui_ar = font(ARABIC, 26)
-    code = font(MONO, 26)
-    code_ar = font(ARABIC, 26)
+    code = font(MONO, 23)
+    code_ar = font(ARABIC, 23)
+    sidebar = font(SANS, 21)
 
     # الشريط العلوي وتبويب الملف
     draw.rectangle([0, 0, W, 64], fill=TOPBAR)
@@ -95,9 +97,9 @@ def main():
     for entry in SIDEBAR_FILES:
         if entry == name:
             draw.rectangle([0, y - 6, 320, y + 40], fill=STATUS)
-            draw.text((28, y), "▸ " + entry, font=ui, fill=(255, 255, 255))
+            draw.text((28, y), "▸ " + entry, font=sidebar, fill=(255, 255, 255))
         else:
-            draw.text((52, y), entry, font=ui, fill=MUTED)
+            draw.text((52, y), entry, font=sidebar, fill=MUTED)
         y += 56
 
     # الكود مع أرقام الأسطر الحقيقية

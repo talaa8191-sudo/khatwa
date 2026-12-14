@@ -1,4 +1,4 @@
-package com.abdulrhman.khatwa;
+package app.khatwa;
 
 import java.util.List;
 

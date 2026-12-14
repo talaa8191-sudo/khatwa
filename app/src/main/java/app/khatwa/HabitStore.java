@@ -1,4 +1,4 @@
-package com.abdulrhman.khatwa;
+package app.khatwa;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -36,6 +36,8 @@ public class HabitStore {
                         obj.getString("name"),
                         obj.optString("emoji", "⭐"),
                         obj.optInt("color", 0xFF00B8A9));
+                habit.reminderHour = obj.optInt("reminderHour", -1);
+                habit.reminderMinute = obj.optInt("reminderMinute", -1);
                 JSONArray days = obj.optJSONArray("doneDays");
                 if (days != null) {
                     for (int d = 0; d < days.length(); d++) {
@@ -59,6 +61,8 @@ public class HabitStore {
                 obj.put("name", habit.name);
                 obj.put("emoji", habit.emoji);
                 obj.put("color", habit.color);
+                obj.put("reminderHour", habit.reminderHour);
+                obj.put("reminderMinute", habit.reminderMinute);
                 obj.put("doneDays", new JSONArray(habit.doneDays));
                 array.put(obj);
             }
